@@ -27,6 +27,7 @@ service-account-credentials.json
 
 # Local libbox binaries are documented in app/libs/README.md.
 app/libs/*.aar
+app/libs/SHA256SUMS.txt
 !app/libs/README.md
 
 # OS/editor noise
