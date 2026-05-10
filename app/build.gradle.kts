@@ -59,6 +59,8 @@ fun escapeBuildConfigString(value: String): String = value
     .replace("\"", "\\\"")
 
 val provisioningBaseUrl = getProps("PROVISIONING_BASE_URL")
+val libboxAar = file("libs/libbox.aar")
+val libboxLegacyAar = file("libs/libbox-legacy.aar")
 
 fun requiresProvisioningBaseUrlForRequestedTasks(): Boolean {
     val taskNames = gradle.startParameter.taskNames.map { it.lowercase() }
@@ -73,6 +75,29 @@ fun requiresProvisioningBaseUrlForRequestedTasks(): Boolean {
             taskName.contains("restore-only") ||
             taskName.contains("publish")
     }
+}
+
+fun requiresLibboxForRequestedTasks(): Boolean {
+    val taskNames = gradle.startParameter.taskNames.map { it.lowercase() }
+    if (taskNames.isEmpty()) {
+        return false
+    }
+    return taskNames.any { taskName ->
+        taskName == "assemble" ||
+            taskName == "build" ||
+            taskName.contains("assemble") ||
+            taskName.contains("bundle") ||
+            taskName.contains("compile") ||
+            taskName.contains("install") ||
+            taskName.contains("test")
+    }
+}
+
+fun missingLibboxMessage(): String {
+    val missing = listOf(libboxAar, libboxLegacyAar)
+        .filterNot { it.exists() }
+        .joinToString { it.name }
+    return "Missing libbox dependency: $missing. Run scripts/fetch-libbox.ps1 on Windows or scripts/fetch-libbox.sh on macOS/Linux before building."
 }
 
 android {
@@ -246,6 +271,10 @@ androidComponents {
         }
     }
     beforeVariants(selector().all()) { variantBuilder ->
+        if (requiresLibboxForRequestedTasks() && (!libboxAar.exists() || !libboxLegacyAar.exists())) {
+            throw GradleException(missingLibboxMessage())
+        }
+
         val vendorFlavor = variantBuilder.productFlavors.find { it.first == "vendor" }?.second
         val isPublishableNonPlay =
             vendorFlavor in listOf("other", "otherLegacy") &&
@@ -261,9 +290,9 @@ androidComponents {
 
 dependencies {
     // libbox
-    "playImplementation"(files("libs/libbox.aar"))
-    "otherImplementation"(files("libs/libbox.aar"))
-    "otherLegacyImplementation"(files("libs/libbox-legacy.aar"))
+    "playImplementation"(files(libboxAar))
+    "otherImplementation"(files(libboxAar))
+    "otherLegacyImplementation"(files(libboxLegacyAar))
 
     // API level specific versions
     val lifecycleVersion23 = "2.10.0"

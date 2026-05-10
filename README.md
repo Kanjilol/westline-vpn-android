@@ -29,7 +29,22 @@ Westline VPN распространяется APK-файлом, а не чере
 
 Нужны Android Studio или JDK 17 + Android SDK.
 
-Перед сборкой нужно положить `libbox.aar` и `libbox-legacy.aar` в папку `app/libs/`.
+Перед сборкой нужно скачать `libbox.aar` и `libbox-legacy.aar`. Это готовые Android-библиотеки с VPN-движком `sing-box`.
+
+Windows:
+
+```powershell
+.\scripts\fetch-libbox.ps1
+```
+
+macOS/Linux:
+
+```bash
+./scripts/fetch-libbox.sh
+```
+
+Скрипт скачает файлы в `app/libs/` и проверит SHA-256. SHA-256 - это контрольная сумма, простыми словами "отпечаток файла", чтобы убедиться, что файл скачался без подмены.
+
 Подробнее: [app/libs/README.md](app/libs/README.md).
 
 Debug-сборка:
@@ -58,5 +73,7 @@ ALIAS_PASS=your-password
 ## Лицензия
 
 Проект основан на GPL-licensed коде. Условия лицензии находятся в [LICENSE](LICENSE).
+
+Исходный код Android-приложения открыт. VPN-движок `libbox` поставляется как бинарная зависимость через GitHub Release.
 
 Название Westline VPN и брендовые материалы нельзя использовать так, чтобы создавать впечатление официальной связи с сервисом без разрешения владельца.
